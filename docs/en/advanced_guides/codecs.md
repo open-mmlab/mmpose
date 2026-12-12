@@ -393,6 +393,28 @@ The `SimCC` codec is used to generate 1D Gaussian representations as the targets
 
 - Decoding 1D Gaussian representations from output space to input image space as coordinates.
 
+#### Interpreting keypoint scores
+
+`SimCCLabel` takes the peak response on each axis and uses the smaller of the
+two peaks as the keypoint score. With raw model outputs, this score can exceed
+`1`. If `decode_visibility=True`, the codec also returns a visibility score
+from the peaks after scaling and applying softmax independently on each axis.
+The prediction stores this separately as `keypoints_visible`, alongside the raw
+`keypoint_scores`.
+
+- **Reproducing COCO evaluation:** Keep the checkpoint's scoring and evaluator
+  configuration. With `CocoMetric(score_mode='bbox_keypoint')`, the instance
+  score is the detection box score multiplied by the mean of the
+  `keypoint_scores` strictly above `keypoint_score_thr` (default `0.2`).
+  If none pass, the instance score is zero. The threshold controls which
+  scores contribute to ranking the instance.
+- **Filtering or displaying keypoints:** Choose a cutoff on held-out examples
+  from the target dataset, using the same checkpoint and score at validation
+  and inference time. The optional visibility score reflects how concentrated
+  the axis distributions are. A wide distribution can have a low softmax peak
+  even when its peak location is correct. Tune a separate cutoff for each
+  score.
+
 Related works:
 
 - [SimCC](https://mmpose.readthedocs.io/zh_CN/dev-1.x/model_zoo_papers/algorithms.html#simcc-eccv-2022)
