@@ -1,4 +1,4 @@
-docutils==0.16.0
+docutils==0.23.1
 markdown
 myst-parser
 -e git+https://github.com/gaotongxiao/pytorch_sphinx_theme.git#egg=pytorch_sphinx_theme
